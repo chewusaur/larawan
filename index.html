@@ -1,149 +1,107 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f6f1e9">
-    <meta name="description" content="A little photobooth for making and saving your own photo strips.">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>Larawan — Your little photobooth</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="dual-mode.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e9">
+  <meta name="description" content="A private browser photobooth for making instant photo strips together, from anywhere.">
+  <title>Larawan — Your little photobooth</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./workflow.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="./workflow.js" defer></script>
+</head>
+<body>
+  <main class="app-shell workflow-shell">
+    <header class="site-header">
+      <a class="wordmark" href="#/camera" aria-label="Larawan camera studio">larawan<span>✳</span></a>
+      <p class="header-note">A little photobooth, just for you.</p>
+      <nav class="view-nav" aria-label="Workflow"><a href="#/camera" id="nav-camera">01 Camera</a><a href="#/editor" id="nav-editor">02 Editor</a></nav>
+    </header>
 
-    <!-- Keep this order: the effects script extends app.js camera rendering. -->
-    <script src="app.js?v=mobile-fix-20261209" defer></script>
-    <script src="enhancements.js?v=mobile-fix-20261209" defer></script>
-    <script src="camera-fix.js?v=mobile-fix-20261209" defer></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-    <script src="dual-mode.js" defer></script>
+    <section class="intro" id="camera-intro" aria-labelledby="page-title">
+      <p class="eyebrow">MAKE A MOMENT</p>
+      <h1 id="page-title">Your own little<br>photo strip.</h1>
+      <p class="intro-copy">Pick a look, invite your favorite person, and make something worth keeping.</p>
+    </section>
 
-    <style>
-      .studio-panel { position: relative; z-index: 10; }
-      .preview-frame > * { pointer-events: none; }
-      .camera-actions { position: relative; z-index: 11; isolation: isolate; }
-      #camera-button { position: relative; z-index: 12; pointer-events: auto; touch-action: manipulation; }
-      #camera-preview, #live-preview { -webkit-transform: translateZ(0); transform: translateZ(0); }
-      @media (max-width: 760px) {
-        .button, select, input { touch-action: manipulation; }
-      }
-    </style>
-  </head>
-
-  <body>
-    <main class="app-shell">
-      <header class="site-header">
-        <a class="wordmark" href="./" aria-label="Larawan home">larawan<span>✳</span></a>
-        <p class="header-note">A little photobooth, just for you.</p>
-      </header>
-
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">MAKE A MOMENT</p>
-        <h1 id="page-title">Your own little<br>photo strip.</h1>
-        <p class="intro-copy">Pick a look, gather your favorite people, and let’s make something worth keeping.</p>
-      </section>
-
-      <section class="booth-layout" aria-label="Photobooth">
-        <div class="studio-panel">
-          <div class="preview-frame">
-            <video id="camera-preview" autoplay muted playsinline webkit-playsinline aria-label="Camera preview"></video>
-            <canvas id="live-preview" aria-label="Live camera preview"></canvas>
-            <div class="camera-placeholder" id="camera-placeholder">
-              <span class="placeholder-icon" aria-hidden="true">✳</span>
-              <p>Your camera moment<br>starts here.</p>
-              <span class="camera-hint">Camera access stays on your device</span>
+    <section class="camera-page" id="camera-page" aria-label="Camera Studio">
+      <div class="camera-grid">
+        <section class="studio-panel" aria-label="Instant camera preview">
+          <div class="camera-body">
+            <div class="camera-topline"><span>LARAWAN INSTANT</span><span class="flash-indicator" id="flash-indicator">FLASH READY</span></div>
+            <div class="lens-bezel">
+              <div class="preview-frame" id="preview-frame">
+                <video id="camera-preview" autoplay muted playsinline aria-label="Your live camera preview"></video>
+                <div class="camera-placeholder" id="camera-placeholder"><span aria-hidden="true">✳</span><strong>Your camera moment starts here.</strong><small>Camera access stays on your device.</small></div>
+                <div class="countdown" id="countdown" aria-live="assertive" aria-atomic="true" hidden></div>
+                <div class="shutter-flash" id="shutter-flash" aria-hidden="true"></div>
+                <span class="preview-tag">YOU</span>
+              </div>
+              <span class="lens-ring" aria-hidden="true"></span>
             </div>
-            <div class="countdown" id="countdown" aria-live="assertive" aria-atomic="true" hidden></div>
-            <div class="shutter-flash" id="shutter-flash" aria-hidden="true"></div>
-            <div class="preview-tag" id="preview-tag">CAMERA PREVIEW</div>
+            <div class="camera-bottomline"><span>✳</span><span>INSTANT FILM · 800 ISO</span><span>✳</span></div>
+            <div class="ejection-slot" aria-hidden="true"><span id="ejection-card"></span></div>
           </div>
-
           <p class="camera-message" id="camera-message" role="status">Allow camera access to get started. Your photos are never uploaded.</p>
           <div class="camera-actions">
-            <button class="button button-dark camera-button" id="camera-button" type="button">Enable camera</button>
-            <button class="button button-light sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Enable shutter sound">♫ Sound off</button>
+            <button class="button button-dark" id="camera-button" type="button">Enable camera</button>
+            <button class="button button-light sound-button" id="flash-button" type="button" aria-pressed="false">⚡ Flash off</button>
           </div>
-        </div>
-
-        <div class="controls-panel">
-          <div class="section-heading">
-            <span class="step-number">01</span>
-            <div><h2>Make it yours</h2><p>Choose your strip’s look.</p></div>
+          <p class="role-badge" id="role-badge" hidden></p>
+          <div class="remote-preview" id="remote-preview" hidden>
+            <div class="remote-feed"><video id="friend-preview" autoplay muted playsinline aria-label="Friend’s live camera"></video><span>FRIEND</span></div>
+            <p class="remote-status" id="remote-status" role="status">Waiting for a friend…</p>
           </div>
+        </section>
 
-          <fieldset class="control-group">
-            <legend>PHOTO COUNT</legend>
-            <div class="choice-row" aria-label="Number of photos">
-              <label class="choice"><input type="radio" name="shot-count" value="2"><span>2 shots</span></label>
-              <label class="choice"><input type="radio" name="shot-count" value="3" checked><span>3 shots</span></label>
-              <label class="choice"><input type="radio" name="shot-count" value="4"><span>4 shots</span></label>
-            </div>
-          </fieldset>
-
-          <div class="control-group select-group">
-            <label class="select-label" for="timer-duration">COUNTDOWN TIMER</label>
-            <select id="timer-duration">
-              <option value="3" selected>3 seconds</option><option value="5">5 seconds</option>
-              <option value="7">7 seconds</option><option value="10">10 seconds</option>
-            </select>
-          </div>
-
-          <fieldset class="control-group frame-group">
-            <legend>STRIP FRAME</legend>
-            <div class="frame-choices">
-              <label class="frame-choice"><input type="radio" name="frame" value="white" checked><span class="frame-swatch swatch-white"></span><span>Classic White</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="black"><span class="frame-swatch swatch-black"></span><span>Midnight Black</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="blush"><span class="frame-swatch swatch-blush"></span><span>Soft Blush</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="cream"><span class="frame-swatch swatch-cream"></span><span>Retro Cream</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="checkered"><span class="frame-swatch swatch-checkered"></span><span>Pastel Checkered</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="gingham"><span class="frame-swatch swatch-gingham"></span><span>Gingham Pink</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="stars"><span class="frame-swatch swatch-stars"></span><span>Starry Gradient</span></label>
-            </div>
-          </fieldset>
-
-          <div class="control-group caption-controls">
-            <label class="select-label" for="strip-caption">STRIP CAPTION</label>
-            <input id="strip-caption" class="caption-input" type="text" maxlength="48" aria-label="Custom strip caption">
-            <label class="select-label font-label" for="caption-font">CAPTION FONT</label>
-            <select id="caption-font"><option value="sans">Clean Sans</option><option value="typewriter">Retro Typewriter</option><option value="script">Handwritten Script</option></select>
-          </div>
-
-          <button class="button button-accent capture-button" id="capture-button" type="button" disabled>
-            <span class="button-icon" aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span class="button-arrow" aria-hidden="true">↗</span>
-          </button>
+        <section class="controls-panel" aria-label="Capture settings">
+          <div class="section-heading"><span class="step-number">01</span><div><h2>Camera Studio</h2><p>Choose your look before the shutter.</p></div></div>
+          <fieldset class="control-group"><legend>PHOTO COUNT</legend><div class="choice-row">
+            <label class="choice"><input type="radio" name="shot-count" value="2"><span>2 shots</span></label>
+            <label class="choice"><input type="radio" name="shot-count" value="3" checked><span>3 shots</span></label>
+            <label class="choice"><input type="radio" name="shot-count" value="4"><span>4 shots</span></label>
+          </div></fieldset>
+          <div class="control-group select-group"><label class="select-label" for="timer-duration">COUNTDOWN TIMER</label><select id="timer-duration"><option value="3" selected>3 seconds</option><option value="5">5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select></div>
+          <fieldset class="control-group"><legend>LIVE CAMERA LOOK</legend><div class="choice-row filter-choices">
+            <label class="choice"><input type="radio" name="filter" value="classic" checked><span>Classic Color</span></label>
+            <label class="choice"><input type="radio" name="filter" value="warm"><span>Vintage Warm</span></label>
+            <label class="choice"><input type="radio" name="filter" value="bw"><span>B&amp;W</span></label>
+            <label class="choice"><input type="radio" name="filter" value="newspaper"><span>The Daily Snap</span></label>
+          </div></fieldset>
+          <fieldset class="control-group"><legend>STRIP LAYOUT</legend><div class="choice-row">
+            <label class="choice"><input type="radio" name="layout" value="instax" checked><span>Instax</span></label>
+            <label class="choice"><input type="radio" name="layout" value="newspaper"><span>Newspaper front page</span></label>
+          </div></fieldset>
+          <div class="camera-actions settings-actions"><button class="button button-light" id="dual-create" type="button">Dual Mode (With a Friend)</button></div>
+          <label class="select-label room-code-label" for="dual-code">HAVE A ROOM CODE?</label>
+          <div class="dual-join-row"><input id="dual-code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ROOM CODE" aria-label="Six-character room code"><button class="button button-light" id="dual-join" type="button">Join</button></div>
+          <div class="invite-row" id="invite-row" hidden><label class="select-label" for="invite-link">SHARE THIS ROOM LINK</label><div><input id="invite-link" readonly aria-label="Shareable room invite link"><button class="button button-light" id="copy-link" type="button">Copy</button></div></div>
+          <label class="stamp-toggle"><input id="date-stamp" type="checkbox" checked><span>Add today’s date stamp</span></label>
+          <button class="button button-accent capture-button" id="capture-button" type="button" disabled><span aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span aria-hidden="true">↗</span></button>
           <p class="countdown-note" id="countdown-note">A 3-second countdown before every shot</p>
-        </div>
-      </section>
+          <p class="privacy-note">Video travels directly between devices. Larawan does not record or upload your camera stream. PeerJS provides public signaling.</p>
+        </section>
+      </div>
+    </section>
 
-      <section class="result-section" id="result-section" aria-labelledby="result-title" hidden>
-        <div class="result-heading"><div><p class="eyebrow">THAT’S A KEEPER</p><h2 id="result-title">Your photo strip</h2></div><p class="result-caption">Made with love, right here in your browser.</p></div>
-        <div class="result-tabs" role="tablist" aria-label="Photo result preview">
-          <button class="result-tab is-active" id="static-tab" type="button" role="tab" aria-selected="true" aria-controls="static-panel">Static Strip</button>
-          <button class="result-tab" id="live-tab" type="button" role="tab" aria-selected="false" aria-controls="live-panel">Live Photo</button>
-        </div>
-        <div class="result-card">
-          <div class="strip-wrap" id="static-panel" role="tabpanel" aria-labelledby="static-tab"><canvas id="photo-strip" aria-label="Your finished photo strip. Select a sticker, then click the strip to place it." tabindex="0"></canvas></div>
-          <div class="strip-wrap" id="live-panel" role="tabpanel" aria-labelledby="live-tab" hidden><canvas id="live-strip" aria-label="Looping preview of your Live Photo"></canvas></div>
-        </div>
-        <div class="sticker-tools" aria-label="Photo strip stickers">
-          <p class="sticker-title">ADD A STICKER <span>Pick one, then tap your strip</span></p>
-          <div class="sticker-picker">
-            <button class="sticker-choice" type="button" data-sticker="❤️" aria-label="Select heart sticker" aria-pressed="false">❤️</button>
-            <button class="sticker-choice" type="button" data-sticker="⭐" aria-label="Select star sticker" aria-pressed="false">⭐</button>
-            <button class="sticker-choice" type="button" data-sticker="🎀" aria-label="Select bow sticker" aria-pressed="false">🎀</button>
-            <button class="sticker-choice" type="button" data-sticker="✨" aria-label="Select sparkle sticker" aria-pressed="false">✨</button>
-            <button class="sticker-choice" type="button" data-sticker="🕶️" aria-label="Select sunglasses sticker" aria-pressed="false">🕶️</button>
-            <button class="sticker-choice" type="button" data-sticker="🦋" aria-label="Select Y2K butterfly sticker" aria-pressed="false">🦋</button>
-          </div>
-          <button class="button button-light undo-button" id="undo-sticker" type="button" disabled>↶ Undo sticker</button>
-        </div>
-        <div class="result-actions">
-          <button class="button button-accent" id="download-button" type="button"><span aria-hidden="true">↓</span> Download Photo Strip (PNG)</button>
-          <button class="button button-light" id="download-live-button" type="button"><span aria-hidden="true">↻</span> Download Live Photo</button>
-          <button class="button button-light" id="retake-button" type="button">Retake</button>
-        </div>
-        <p class="download-message" id="download-message" role="status"></p>
-      </section>
-      <footer class="site-footer"><span>Made for the moments in between.</span><span>✳ LARAWAN PHOTOBOOTH</span></footer>
-    </main>
-  </body>
+    <section class="editor-page" id="editor-page" aria-labelledby="editor-title" hidden>
+      <div class="editor-heading"><div><p class="eyebrow">THAT’S A KEEPER</p><h1 id="editor-title">Your photo strip.</h1><p class="intro-copy">A little keepsake, developed right here in your browser.</p></div><a class="button button-light" href="#/camera">← Camera Studio</a></div>
+      <div class="editor-grid">
+        <div class="result-card"><canvas id="photo-strip" aria-label="Your finished photo strip"></canvas><p class="developing-note" id="developing-note" role="status">Developing your instant photo…</p></div>
+        <section class="editor-controls" aria-label="Strip editor">
+          <div class="section-heading"><span class="step-number">02</span><div><h2>Strip Editor</h2><p>Make the keepsake yours.</p></div></div>
+          <label class="select-label" for="editor-headline">HEADLINE</label><input class="caption-input" id="editor-headline" maxlength="64" value="A MOMENT TO KEEP">
+          <label class="select-label" for="editor-caption">CAPTION / SUBHEAD</label><textarea class="caption-input" id="editor-caption" rows="3" maxlength="180" placeholder="Add a little note…"></textarea>
+          <label class="select-label" for="editor-font">TYPE STYLE</label><select id="editor-font"><option value="serif">Editorial Serif</option><option value="sans">Clean Sans</option><option value="mono">Typewriter</option></select>
+          <label class="select-label" for="editor-color">TEXT COLOR</label><input id="editor-color" class="color-input" type="color" value="#25231f">
+          <label class="stamp-toggle"><input id="editor-date" type="checkbox" checked><span>Show date stamp</span></label>
+          <p class="editor-sync" id="editor-sync" role="status"></p>
+          <div class="editor-actions"><button class="button button-accent" id="download-button" type="button">↓ Download Photo Strip (PNG)</button><a class="button button-light" href="#/camera" id="retake-button">Take Another</a></div>
+        </section>
+      </div>
+    </section>
+    <footer class="site-footer"><span>Made for the moments in between.</span><span>✳ LARAWAN PHOTOBOOTH</span></footer>
+  </main>
+</body>
 </html>
