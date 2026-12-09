@@ -1,9 +1,8 @@
 (() => {
   const localVideo = document.querySelector("#camera-preview");
   const previewFrame = document.querySelector(".preview-frame");
-  const cameraMessage = document.querySelector("#camera-message");
   const captureButton = document.querySelector("#capture-button");
-  if (!localVideo || !previewFrame || !cameraMessage || !captureButton) return;
+  if (!localVideo || !previewFrame || !captureButton) return;
 
   const ui = document.createElement("section");
   ui.className = "dual-room";
@@ -16,7 +15,7 @@
       <div class="dual-join-row"><input id="dual-code" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="Six-character room code" placeholder="ROOM CODE"><button class="button button-light" id="dual-join" type="button">Join room</button></div>
     </div>
     <div class="dual-session" id="dual-session" hidden>
-      <div class="dual-status"><span class="connection-dot" id="dual-dot"></span><span id="dual-status-text" role="status">Starting room…</span></div>
+      <div class="dual-status"><span class="connection-dot"></span><span id="dual-status-text" role="status">Starting room…</span></div>
       <div class="dual-invite" id="dual-invite" hidden><span>Invite link</span><input id="dual-link" readonly aria-label="Shareable invite link"><button class="button button-light" id="dual-copy" type="button">Copy link</button></div>
       <div class="dual-video-wrap" id="dual-video-wrap" hidden><video id="friend-preview" autoplay playsinline muted aria-label="Friend’s live camera"></video><span class="friend-label">FRIEND</span></div>
       <div class="dual-session-actions"><button class="button button-light" id="dual-audio" type="button" aria-pressed="false">Remote audio off</button><button class="button button-light" id="dual-leave" type="button">Leave room</button></div>
@@ -25,12 +24,12 @@
   document.querySelector(".studio-panel").insertAdjacentElement("afterend", ui);
 
   const codeInput = ui.querySelector("#dual-code");
-  const statusText = ui.querySelector("#dual-status-text");
   const sessionPanel = ui.querySelector("#dual-session");
   const invitePanel = ui.querySelector("#dual-invite");
   const inviteLink = ui.querySelector("#dual-link");
   const friendPreview = ui.querySelector("#friend-preview");
   const friendWrap = ui.querySelector("#dual-video-wrap");
+  const statusText = ui.querySelector("#dual-status-text");
   const countdown = document.querySelector("#countdown");
   const roomAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const peerConfig = { config: { iceServers: [
@@ -42,23 +41,22 @@
   let dataConnection = null;
   let isHost = false;
   let remoteReady = false;
+  let localCaptureActive = false;
   let countdownTimer = null;
   let muted = true;
-  let expectedRoom = new URLSearchParams(location.search).get("room");
 
   function setStatus(message, bad = false) {
     statusText.textContent = message;
     statusText.classList.toggle("is-error", bad);
   }
-  function getLocalStream() {
-    return localVideo.srcObject || null;
-  }
+  function localStream() { return localVideo.srcObject || null; }
   function setFriendStream(stream) {
     friendPreview.srcObject = stream;
     friendPreview.muted = muted;
     friendWrap.hidden = false;
     remoteReady = true;
     previewFrame.classList.add("has-friend-camera");
+    captureButton.classList.add("is-dual-ready");
     setStatus("Friend Connected · both cameras are live");
   }
   function randomCode() {
@@ -66,28 +64,16 @@
     crypto.getRandomValues(bytes);
     return Array.from(bytes, (byte) => roomAlphabet[byte % roomAlphabet.length]).join("");
   }
-  function showSession() {
-    sessionPanel.hidden = false;
-    captureButton.classList.toggle("is-dual-ready", remoteReady);
-  }
+  function showSession() { sessionPanel.hidden = false; }
   function shareUrl(room) {
     const url = new URL(location.href);
     url.searchParams.set("room", room);
     return url.toString();
   }
-  function handleData(connection) {
-    dataConnection = connection;
-    connection.on("open", () => {
-      if (isHost) setStatus("Room is ready — send your invite link");
-      else setStatus("Connected to room — waiting for the host camera…");
-    });
-    connection.on("data", (message) => {
-      if (!message || typeof message !== "object") return;
-      if (message.type === "countdown" && !isHost) showFriendCountdown(message.endsAt, message.duration);
-      if (message.type === "cancel-countdown" && !isHost) hideFriendCountdown();
-    });
-    connection.on("close", () => setStatus("Friend disconnected. You can wait for them to reconnect or leave.", true));
-    connection.on("error", () => setStatus("The room data connection failed. Check the invite code and try again.", true));
+  function updateInvite(room) {
+    inviteLink.value = shareUrl(room);
+    invitePanel.hidden = false;
+    codeInput.value = room;
   }
   function showFriendCountdown(endsAt, duration) {
     window.clearInterval(countdownTimer);
@@ -111,10 +97,31 @@
   function send(message) {
     if (dataConnection?.open) dataConnection.send(message);
   }
-  function updateInvite(room) {
-    inviteLink.value = shareUrl(room);
-    invitePanel.hidden = false;
-    codeInput.value = room;
+  function handleData(connection) {
+    dataConnection = connection;
+    connection.on("open", () => setStatus(isHost ? "Room is ready — share the invite link or code" : "Connected — waiting for the host to start the booth"));
+    connection.on("data", (message) => {
+      if (!message || typeof message !== "object") return;
+      if (message.type === "capture-session" && !isHost && !localCaptureActive) {
+        // The guest runs the same local booth flow. It captures its own camera
+        // and the received peer stream, then renders/downloads its own Live Photo.
+        localCaptureActive = true;
+        hideFriendCountdown();
+        setStatus("Your friend started the booth — capturing your shared strip…");
+        if (typeof window.takePhotos !== "function") {
+          localCaptureActive = false;
+          setStatus("Could not start the guest capture. Refresh and rejoin the room.", true);
+          return;
+        }
+        Promise.resolve(window.takePhotos()).finally(() => { localCaptureActive = false; });
+      } else if (message.type === "countdown" && !isHost && !localCaptureActive) {
+        showFriendCountdown(message.endsAt, message.duration);
+      } else if (message.type === "cancel-countdown" && !isHost) {
+        hideFriendCountdown();
+      }
+    });
+    connection.on("close", () => setStatus("Friend disconnected. Wait for them to reconnect or leave.", true));
+    connection.on("error", () => setStatus("The room data connection failed. Check the invite code and try again.", true));
   }
   function attachPeerEvents(activePeer, room) {
     activePeer.on("error", (error) => {
@@ -126,7 +133,7 @@
       setStatus(messages[error.type] || `Room connection error: ${error.type || "unknown"}.`, true);
     });
     activePeer.on("call", (call) => {
-      const stream = getLocalStream();
+      const stream = localStream();
       if (!stream) { setStatus("Enable your camera before joining a room.", true); call.close(); return; }
       mediaCall = call;
       call.answer(stream);
@@ -142,8 +149,7 @@
         setStatus("Room is ready — share the link or six-character code");
       } else {
         updateInvite(room);
-        const stream = getLocalStream();
-        mediaCall = activePeer.call(room, stream);
+        mediaCall = activePeer.call(room, localStream());
         mediaCall.on("stream", setFriendStream);
         mediaCall.on("close", () => { remoteReady = false; friendWrap.hidden = true; setStatus("Host camera disconnected.", true); });
         handleData(activePeer.connect(room, { reliable: true }));
@@ -152,8 +158,7 @@
     });
   }
   function requireCamera() {
-    const stream = getLocalStream();
-    if (!stream?.getVideoTracks?.().some((track) => track.readyState === "live")) {
+    if (!localStream()?.getVideoTracks?.().some((track) => track.readyState === "live")) {
       setStatus("Enable your camera first, then create or join the room.", true);
       return false;
     }
@@ -164,39 +169,36 @@
     return true;
   }
   function createRoom() {
-    if (!requireCamera()) return;
+    if (!requireCamera()) { showSession(); return; }
     closeRoom(false);
     isHost = true;
     const room = randomCode();
     showSession();
     setStatus("Creating a private room…");
-    try {
-      peer = new Peer(room, peerConfig);
-      attachPeerEvents(peer, room);
-    } catch (error) { setStatus(error.message || "Could not create a room.", true); }
+    try { peer = new Peer(room, peerConfig); attachPeerEvents(peer, room); }
+    catch (error) { setStatus(error.message || "Could not create a room.", true); }
   }
   function joinRoom(room) {
     const normalized = String(room || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(normalized)) { setStatus("Enter a valid six-character room code.", true); showSession(); return; }
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(normalized)) { showSession(); setStatus("Enter a valid six-character room code.", true); return; }
     if (!requireCamera()) { showSession(); return; }
     closeRoom(false);
     isHost = false;
     showSession();
     updateInvite(normalized);
     setStatus("Joining your friend’s room…");
-    try {
-      peer = new Peer(undefined, peerConfig);
-      attachPeerEvents(peer, normalized);
-    } catch (error) { setStatus(error.message || "Could not join this room.", true); }
+    try { peer = new Peer(undefined, peerConfig); attachPeerEvents(peer, normalized); }
+    catch (error) { setStatus(error.message || "Could not join this room.", true); }
   }
   function closeRoom(clearStatus = true) {
     window.clearInterval(countdownTimer);
     hideFriendCountdown();
     remoteReady = false;
+    localCaptureActive = false;
     previewFrame.classList.remove("has-friend-camera");
+    captureButton.classList.remove("is-dual-ready");
     friendWrap.hidden = true;
     friendPreview.srcObject = null;
-    captureButton.classList.remove("is-dual-ready");
     try { mediaCall?.close(); dataConnection?.close(); peer?.destroy(); } catch { /* already closed */ }
     mediaCall = null; dataConnection = null; peer = null;
     invitePanel.hidden = true;
@@ -219,18 +221,12 @@
     event.currentTarget.setAttribute("aria-pressed", String(!muted));
   });
 
-  // Notify the remote screen when the existing photobooth countdown starts.
-  const existingCountdown = window.runCountdown;
-  if (typeof existingCountdown === "function") {
-    window.runCountdown = function synchronizedCountdown(...args) {
-      const duration = Number(document.querySelector("#timer-duration")?.value || 3);
-      if (remoteReady) send({ type: "countdown", duration, endsAt: Date.now() + duration * 1000 });
-      return existingCountdown.apply(this, args);
-    };
-  }
+  // Host capture click broadcasts once; both browsers then run their own local
+  // takePhotos() pipeline, so both results and downloads belong to each user.
+  captureButton.addEventListener("click", () => {
+    if (isHost && remoteReady) send({ type: "capture-session", startedAt: Date.now() });
+  });
 
-  // The app renders a high-resolution still through drawCover. For a live room,
-  // split that final camera frame into YOU / FRIEND halves before it enters the strip.
   const drawCover = window.drawCover;
   function drawCoverFit(ctx, source, x, y, width, height, mirror = false) {
     const sw = source.videoWidth || source.width;
@@ -240,8 +236,10 @@
     const cropW = width / scale, cropH = height / scale;
     const sx = (sw - cropW) / 2, sy = (sh - cropH) / 2;
     ctx.save();
-    if (mirror) { ctx.translate(x + width, y); ctx.scale(-1, 1); ctx.drawImage(source, sx, sy, cropW, cropH, 0, 0, width, height); }
-    else ctx.drawImage(source, sx, sy, cropW, cropH, x, y, width, height);
+    if (mirror) {
+      ctx.translate(x + width, y); ctx.scale(-1, 1);
+      ctx.drawImage(source, sx, sy, cropW, cropH, 0, 0, width, height);
+    } else ctx.drawImage(source, sx, sy, cropW, cropH, x, y, width, height);
     ctx.restore();
   }
   if (typeof drawCover === "function") {
@@ -271,18 +269,14 @@
   window.LarawanDualMode = {
     get connected() { return remoteReady; },
     get isHost() { return isHost; },
-    broadcastCountdown(duration) {
-      if (!remoteReady) return;
-      send({ type: "countdown", duration, endsAt: Date.now() + Number(duration) * 1000 });
-    },
   };
 
+  const expectedRoom = new URLSearchParams(location.search).get("room");
   if (expectedRoom) {
     codeInput.value = expectedRoom.toUpperCase();
     showSession();
     setStatus("Invite link detected — enable your camera, then join the room.");
     ui.scrollIntoView({ behavior: "smooth", block: "center" });
-    ui.querySelector("#dual-join").focus({ preventScroll: true });
   }
   window.addEventListener("pagehide", () => closeRoom(false), { once: true });
 })();
