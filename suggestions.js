@@ -1,5 +1,5 @@
 /* Suggestion form endpoint. Paste the deployed Apps Script Web App URL here. */
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVdsutxAk4farha5dPBT9j6rJYz1VWJXlrGVvHv04bK3N3kfBNX0IalZYhXkS9C3DG/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmB2Nre2ECDWRpyAf5vcTnLF_yKdCizhGopFJkncrV5r-V0MAx9SlG1NwMGEX0eeikEw/exec";
 
 const suggestionsDialog = document.querySelector("#suggestions-dialog");
 const suggestionsForm = document.querySelector("#suggestions-form");
@@ -59,7 +59,7 @@ suggestionsForm.addEventListener("submit", async (event) => {
 
   try {
     // Apps Script web apps commonly redirect and do not provide browser CORS
-    // headers. no-cors allows the simple text/plain POST, but its response is
+    // headers. no-cors permits the simple text/plain POST, but its response is
     // opaque, so the browser cannot verify that Apps Script wrote the sheet row.
     await fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
@@ -70,7 +70,7 @@ suggestionsForm.addEventListener("submit", async (event) => {
 
     sessionStorage.setItem(LAST_SUBMISSION_KEY, String(Date.now()));
     suggestionsForm.reset();
-    suggestionsStatus.textContent = "Your suggestion was sent. The browser can’t verify that it was added to the sheet.";
+    suggestionsStatus.textContent = "Your suggestion request was sent. The browser can’t verify that it was added to the sheet.";
   } catch (error) {
     console.error("Suggestion submission failed:", error);
     suggestionsStatus.textContent = "We couldn’t send that just now. Please try again later.";
