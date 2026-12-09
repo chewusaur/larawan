@@ -37,6 +37,12 @@ const frames = {
 };
 
 let stream = null;
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 let previewTimer = null;
 let liveCaptureTimer = null;
 let liveStripTimer = null;
