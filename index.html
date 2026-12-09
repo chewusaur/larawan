@@ -25,18 +25,16 @@
         <a class="wordmark" href="./" aria-label="Larawan home">larawan<span>✳</span></a>
         <p class="header-note">A little photobooth, just for you.</p>
       </header>
-
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">MAKE A MOMENT</p>
         <h1 id="page-title">Your own little<br>photo strip.</h1>
         <p class="intro-copy">Pick a look, gather your favorite people, and let’s make something worth keeping.</p>
       </section>
-
       <section class="booth-layout" aria-label="Photobooth">
         <div class="studio-panel">
           <div class="preview-frame">
-            <video id="camera-preview" autoplay muted playsinline aria-label="Mirrored live camera preview"></video>
-            <canvas id="live-preview" aria-label="Mirrored live camera preview"></canvas>
+            <video id="camera-preview" autoplay muted playsinline aria-label="Camera preview"></video>
+            <canvas id="live-preview" aria-label="Live camera preview"></canvas>
             <div class="camera-placeholder" id="camera-placeholder">
               <span class="placeholder-icon" aria-hidden="true">✳</span>
               <p>Your camera moment<br>starts here.</p>
@@ -52,150 +50,42 @@
             <button class="button button-light sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Enable shutter sound">♫ Sound off</button>
           </div>
         </div>
-
         <div class="controls-panel">
-          <div class="section-heading">
-            <span class="step-number">01</span>
-            <div>
-              <h2>Make it yours</h2>
-              <p>Choose your strip’s look.</p>
-            </div>
+          <div class="section-heading"><span class="step-number">01</span><div><h2>Make it yours</h2><p>Choose your strip’s look.</p></div></div>
+          <fieldset class="control-group"><legend>PHOTO COUNT</legend><div class="choice-row" aria-label="Number of photos">
+            <label class="choice"><input type="radio" name="shot-count" value="2"><span>2 shots</span></label>
+            <label class="choice"><input type="radio" name="shot-count" value="3" checked><span>3 shots</span></label>
+            <label class="choice"><input type="radio" name="shot-count" value="4"><span>4 shots</span></label>
+          </div></fieldset>
+          <div class="control-group select-group"><label class="select-label" for="timer-duration">COUNTDOWN TIMER</label><select id="timer-duration">
+            <option value="3" selected>3 seconds</option><option value="5">5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option>
+          </select></div>
+          <fieldset class="control-group frame-group"><legend>STRIP FRAME</legend><div class="frame-choices">
+            <label class="frame-choice"><input type="radio" name="frame" value="white" checked><span class="frame-swatch swatch-white"></span><span>Classic White</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="black"><span class="frame-swatch swatch-black"></span><span>Midnight Black</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="blush"><span class="frame-swatch swatch-blush"></span><span>Soft Blush</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="cream"><span class="frame-swatch swatch-cream"></span><span>Retro Cream</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="checkered"><span class="frame-swatch swatch-checkered"></span><span>Pastel Checkered</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="gingham"><span class="frame-swatch swatch-gingham"></span><span>Gingham Pink</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="stars"><span class="frame-swatch swatch-stars"></span><span>Starry Gradient</span></label>
+          </div></fieldset>
+          <div class="control-group caption-controls"><label class="select-label" for="strip-caption">STRIP CAPTION</label><input id="strip-caption" class="caption-input" type="text" maxlength="48" aria-label="Custom strip caption">
+            <label class="select-label font-label" for="caption-font">CAPTION FONT</label><select id="caption-font"><option value="sans">Clean Sans</option><option value="typewriter">Retro Typewriter</option><option value="script">Handwritten Script</option></select>
           </div>
-
-          <fieldset class="control-group">
-            <legend>PHOTO COUNT</legend>
-            <div class="choice-row" aria-label="Number of photos">
-              <label class="choice"><input type="radio" name="shot-count" value="2"><span>2 shots</span></label>
-              <label class="choice"><input type="radio" name="shot-count" value="3" checked><span>3 shots</span></label>
-              <label class="choice"><input type="radio" name="shot-count" value="4"><span>4 shots</span></label>
-            </div>
-          </fieldset>
-
-          <div class="control-group select-group">
-            <label class="select-label" for="timer-duration">COUNTDOWN TIMER</label>
-            <select id="timer-duration">
-              <option value="3" selected>3 seconds</option>
-              <option value="5">5 seconds</option>
-              <option value="7">7 seconds</option>
-              <option value="10">10 seconds</option>
-            </select>
-          </div>
-
-          <fieldset class="control-group frame-group">
-            <legend>STRIP FRAME</legend>
-            <div class="frame-choices">
-              <label class="frame-choice"><input type="radio" name="frame" value="white" checked><span class="frame-swatch swatch-white"></span><span>Classic White</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="black"><span class="frame-swatch swatch-black"></span><span>Midnight Black</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="blush"><span class="frame-swatch swatch-blush"></span><span>Soft Blush</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="cream"><span class="frame-swatch swatch-cream"></span><span>Retro Cream</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="checkered"><span class="frame-swatch swatch-checkered"></span><span>Pastel Checkered</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="gingham"><span class="frame-swatch swatch-gingham"></span><span>Gingham Pink</span></label>
-              <label class="frame-choice"><input type="radio" name="frame" value="stars"><span class="frame-swatch swatch-stars"></span><span>Starry Gradient</span></label>
-            </div>
-          </fieldset>
-
-          <div class="control-group caption-controls">
-            <label class="select-label" for="strip-caption">STRIP CAPTION</label>
-            <input id="strip-caption" class="caption-input" type="text" maxlength="48" aria-label="Custom strip caption">
-            <label class="select-label font-label" for="caption-font">CAPTION FONT</label>
-            <select id="caption-font">
-              <option value="sans">Clean Sans</option>
-              <option value="typewriter">Retro Typewriter</option>
-              <option value="script">Handwritten Script</option>
-            </select>
-          </div>
-
-          <button class="button button-accent capture-button" id="capture-button" type="button" disabled>
-            <span class="button-icon" aria-hidden="true">✳</span>
-            <span id="capture-label">Take my photos</span>
-            <span class="button-arrow" aria-hidden="true">↗</span>
-          </button>
+          <button class="button button-accent capture-button" id="capture-button" type="button" disabled><span class="button-icon" aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span class="button-arrow" aria-hidden="true">↗</span></button>
           <p class="countdown-note" id="countdown-note">A 3-second countdown before every shot</p>
         </div>
       </section>
-
       <section class="result-section" id="result-section" aria-labelledby="result-title" hidden>
-        <div class="result-heading">
-          <div>
-            <p class="eyebrow">THAT’S A KEEPER</p>
-            <h2 id="result-title">Your photo strip</h2>
-          </div>
-          <p class="result-caption">Made with love, right here in your browser.</p>
-        </div>
-        <div class="result-tabs" role="tablist" aria-label="Photo result preview">
-          <button class="result-tab is-active" id="static-tab" type="button" role="tab" aria-selected="true" aria-controls="static-panel">Static Strip</button>
-          <button class="result-tab" id="live-tab" type="button" role="tab" aria-selected="false" aria-controls="live-panel">Live Photo</button>
-        </div>
-        <div class="result-card">
-          <div class="strip-wrap" id="static-panel" role="tabpanel" aria-labelledby="static-tab">
-            <canvas id="photo-strip" aria-label="Your finished photo strip. Select a sticker, then click the strip to place it." tabindex="0"></canvas>
-          </div>
-          <div class="strip-wrap" id="live-panel" role="tabpanel" aria-labelledby="live-tab" hidden>
-            <canvas id="live-strip" aria-label="Looping preview of your Live Photo"></canvas>
-          </div>
-        </div>
-        <div class="sticker-tools" aria-label="Photo strip stickers">
-          <p class="sticker-title">ADD A STICKER <span>Pick one, then tap your strip</span></p>
-          <div class="sticker-picker">
-            <button class="sticker-choice" type="button" data-sticker="❤️" aria-label="Select heart sticker" aria-pressed="false">❤️</button>
-            <button class="sticker-choice" type="button" data-sticker="⭐" aria-label="Select star sticker" aria-pressed="false">⭐</button>
-            <button class="sticker-choice" type="button" data-sticker="🎀" aria-label="Select bow sticker" aria-pressed="false">🎀</button>
-            <button class="sticker-choice" type="button" data-sticker="✨" aria-label="Select sparkle sticker" aria-pressed="false">✨</button>
-            <button class="sticker-choice" type="button" data-sticker="🕶️" aria-label="Select sunglasses sticker" aria-pressed="false">🕶️</button>
-            <button class="sticker-choice" type="button" data-sticker="🦋" aria-label="Select Y2K butterfly sticker" aria-pressed="false">🦋</button>
-          </div>
-          <button class="button button-light undo-button" id="undo-sticker" type="button" disabled>↶ Undo sticker</button>
-        </div>
-        <div class="result-actions">
-          <button class="button button-accent" id="download-button" type="button"><span aria-hidden="true">↓</span> Download Photo Strip (PNG)</button>
-          <button class="button button-light" id="download-live-button" type="button"><span aria-hidden="true">↻</span> Download Live Photo</button>
-          <button class="button button-light" id="retake-button" type="button">Retake</button>
-        </div>
-        <p class="download-message" id="download-message" role="status"></p>
+        <div class="result-heading"><div><p class="eyebrow">THAT’S A KEEPER</p><h2 id="result-title">Your photo strip</h2></div><p class="result-caption">Made with love, right here in your browser.</p></div>
+        <div class="result-tabs" role="tablist" aria-label="Photo result preview"><button class="result-tab is-active" id="static-tab" type="button" role="tab" aria-selected="true" aria-controls="static-panel">Static Strip</button><button class="result-tab" id="live-tab" type="button" role="tab" aria-selected="false" aria-controls="live-panel">Live Photo</button></div>
+        <div class="result-card"><div class="strip-wrap" id="static-panel" role="tabpanel" aria-labelledby="static-tab"><canvas id="photo-strip" aria-label="Your finished photo strip. Select a sticker, then click the strip to place it." tabindex="0"></canvas></div><div class="strip-wrap" id="live-panel" role="tabpanel" aria-labelledby="live-tab" hidden><canvas id="live-strip" aria-label="Looping preview of your Live Photo"></canvas></div></div>
+        <div class="sticker-tools" aria-label="Photo strip stickers"><p class="sticker-title">ADD A STICKER <span>Pick one, then tap your strip</span></p><div class="sticker-picker"><button class="sticker-choice" type="button" data-sticker="❤️" aria-label="Select heart sticker" aria-pressed="false">❤️</button><button class="sticker-choice" type="button" data-sticker="⭐" aria-label="Select star sticker" aria-pressed="false">⭐</button><button class="sticker-choice" type="button" data-sticker="🎀" aria-label="Select bow sticker" aria-pressed="false">🎀</button><button class="sticker-choice" type="button" data-sticker="✨" aria-label="Select sparkle sticker" aria-pressed="false">✨</button><button class="sticker-choice" type="button" data-sticker="🕶️" aria-label="Select sunglasses sticker" aria-pressed="false">🕶️</button><button class="sticker-choice" type="button" data-sticker="🦋" aria-label="Select Y2K butterfly sticker" aria-pressed="false">🦋</button></div><button class="button button-light undo-button" id="undo-sticker" type="button" disabled>↶ Undo sticker</button></div>
+        <div class="result-actions"><button class="button button-accent" id="download-button" type="button"><span aria-hidden="true">↓</span> Download Photo Strip (PNG)</button><button class="button button-light" id="download-live-button" type="button"><span aria-hidden="true">↻</span> Download Live Photo</button><button class="button button-light" id="retake-button" type="button">Retake</button></div><p class="download-message" id="download-message" role="status"></p>
       </section>
-
-      <footer class="site-footer">
-        <span>Made for the moments in between.</span>
-        <span>✳ LARAWAN PHOTOBOOTH</span>
-      </footer>
+      <footer class="site-footer"><span>Made for the moments in between.</span><span>✳ LARAWAN PHOTOBOOTH</span></footer>
     </main>
-
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      const cameraPreview = document.querySelector("#camera-preview");
-      const cameraMessage = document.querySelector("#camera-message");
-      cameraPreview.addEventListener("loadedmetadata", () => {
-        if (cameraPreview.srcObject?.active && cameraMessage.textContent.includes("Connecting")) {
-          cameraMessage.textContent = "Camera connected. Starting preview…";
-        }
-      });
-
-      // Safety net if app.js fails before wiring the camera button handler.
-      document.addEventListener("click", (event) => {
-        const button = event.target.closest?.("#camera-button");
-        if (!button || button.disabled) return;
-        const message = document.querySelector("#camera-message");
-        if (!navigator.mediaDevices?.getUserMedia) {
-          message.textContent = "Camera access is unavailable in this browser. Open this page over HTTPS and allow camera access.";
-          message.classList.add("is-error");
-          return;
-        }
-        button.disabled = true;
-        button.textContent = "Connecting…";
-        message.textContent = "Connecting to your camera…";
-        navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user" } })
-          .catch((error) => {
-            button.disabled = false;
-            button.textContent = "Try camera again";
-            message.textContent = error.name === "NotAllowedError"
-              ? "Camera permission was denied. Allow camera access in your browser settings, then try again."
-              : `Could not start camera: ${error.message || error.name}`;
-            message.classList.add("is-error");
-          });
-      });
-    </script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
   </body>
 </html>
