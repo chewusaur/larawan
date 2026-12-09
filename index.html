@@ -11,8 +11,6 @@
     <script src="enhancements.js" defer></script>
     <script src="camera-fix.js" defer></script>
     <style>
-      /* Keep the camera controls above the preview and make decorative layers
-         transparent to pointer input on both mouse and touch devices. */
       .studio-panel { position: relative; z-index: 10; }
       .preview-frame > * { pointer-events: none; }
       .camera-actions { position: relative; z-index: 11; isolation: isolate; }
@@ -21,59 +19,24 @@
   </head>
   <body>
     <main class="app-shell">
-      <header class="site-header">
-        <a class="wordmark" href="./" aria-label="Larawan home">larawan<span>✳</span></a>
-        <p class="header-note">A little photobooth, just for you.</p>
-      </header>
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">MAKE A MOMENT</p>
-        <h1 id="page-title">Your own little<br>photo strip.</h1>
-        <p class="intro-copy">Pick a look, gather your favorite people, and let’s make something worth keeping.</p>
-      </section>
+      <header class="site-header"><a class="wordmark" href="./" aria-label="Larawan home">larawan<span>✳</span></a><p class="header-note">A little photobooth, just for you.</p></header>
+      <section class="intro" aria-labelledby="page-title"><p class="eyebrow">MAKE A MOMENT</p><h1 id="page-title">Your own little<br>photo strip.</h1><p class="intro-copy">Pick a look, gather your favorite people, and let’s make something worth keeping.</p></section>
       <section class="booth-layout" aria-label="Photobooth">
-        <div class="studio-panel">
-          <div class="preview-frame">
-            <video id="camera-preview" autoplay muted playsinline aria-label="Camera preview"></video>
-            <canvas id="live-preview" aria-label="Live camera preview"></canvas>
-            <div class="camera-placeholder" id="camera-placeholder">
-              <span class="placeholder-icon" aria-hidden="true">✳</span>
-              <p>Your camera moment<br>starts here.</p>
-              <span class="camera-hint">Camera access stays on your device</span>
-            </div>
-            <div class="countdown" id="countdown" aria-live="assertive" aria-atomic="true" hidden></div>
-            <div class="shutter-flash" id="shutter-flash" aria-hidden="true"></div>
-            <div class="preview-tag" id="preview-tag">CAMERA PREVIEW</div>
-          </div>
-          <p class="camera-message" id="camera-message" role="status">Allow camera access to get started. Your photos are never uploaded.</p>
-          <div class="camera-actions">
-            <button class="button button-dark camera-button" id="camera-button" type="button">Enable camera</button>
-            <button class="button button-light sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Enable shutter sound">♫ Sound off</button>
-          </div>
-        </div>
-        <div class="controls-panel">
-          <div class="section-heading"><span class="step-number">01</span><div><h2>Make it yours</h2><p>Choose your strip’s look.</p></div></div>
-          <fieldset class="control-group"><legend>PHOTO COUNT</legend><div class="choice-row" aria-label="Number of photos">
-            <label class="choice"><input type="radio" name="shot-count" value="2"><span>2 shots</span></label>
-            <label class="choice"><input type="radio" name="shot-count" value="3" checked><span>3 shots</span></label>
-            <label class="choice"><input type="radio" name="shot-count" value="4"><span>4 shots</span></label>
-          </div></fieldset>
-          <div class="control-group select-group"><label class="select-label" for="timer-duration">COUNTDOWN TIMER</label><select id="timer-duration">
-            <option value="3" selected>3 seconds</option><option value="5">5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option>
-          </select></div>
+        <div class="studio-panel"><div class="preview-frame">
+          <video id="camera-preview" autoplay muted playsinline aria-label="Camera preview"></video><canvas id="live-preview" aria-label="Live camera preview"></canvas>
+          <div class="camera-placeholder" id="camera-placeholder"><span class="placeholder-icon" aria-hidden="true">✳</span><p>Your camera moment<br>starts here.</p><span class="camera-hint">Camera access stays on your device</span></div>
+          <div class="countdown" id="countdown" aria-live="assertive" aria-atomic="true" hidden></div><div class="shutter-flash" id="shutter-flash" aria-hidden="true"></div><div class="preview-tag" id="preview-tag">CAMERA PREVIEW</div>
+        </div><p class="camera-message" id="camera-message" role="status">Allow camera access to get started. Your photos are never uploaded.</p><div class="camera-actions">
+          <button class="button button-dark camera-button" id="camera-button" type="button">Enable camera</button><button class="button button-light sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Enable shutter sound">♫ Sound off</button>
+        </div></div>
+        <div class="controls-panel"><div class="section-heading"><span class="step-number">01</span><div><h2>Make it yours</h2><p>Choose your strip’s look.</p></div></div>
+          <fieldset class="control-group"><legend>PHOTO COUNT</legend><div class="choice-row" aria-label="Number of photos"><label class="choice"><input type="radio" name="shot-count" value="2"><span>2 shots</span></label><label class="choice"><input type="radio" name="shot-count" value="3" checked><span>3 shots</span></label><label class="choice"><input type="radio" name="shot-count" value="4"><span>4 shots</span></label></div></fieldset>
+          <div class="control-group select-group"><label class="select-label" for="timer-duration">COUNTDOWN TIMER</label><select id="timer-duration"><option value="3" selected>3 seconds</option><option value="5">5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select></div>
           <fieldset class="control-group frame-group"><legend>STRIP FRAME</legend><div class="frame-choices">
-            <label class="frame-choice"><input type="radio" name="frame" value="white" checked><span class="frame-swatch swatch-white"></span><span>Classic White</span></label>
-            <label class="frame-choice"><input type="radio" name="frame" value="black"><span class="frame-swatch swatch-black"></span><span>Midnight Black</span></label>
-            <label class="frame-choice"><input type="radio" name="frame" value="blush"><span class="frame-swatch swatch-blush"></span><span>Soft Blush</span></label>
-            <label class="frame-choice"><input type="radio" name="frame" value="cream"><span class="frame-swatch swatch-cream"></span><span>Retro Cream</span></label>
-            <label class="frame-choice"><input type="radio" name="frame" value="checkered"><span class="frame-swatch swatch-checkered"></span><span>Pastel Checkered</span></label>
-            <label class="frame-choice"><input type="radio" name="frame" value="gingham"><span class="frame-swatch swatch-gingham"></span><span>Gingham Pink</span></label>
-            <label class="frame-choice"><input type="radio" name="frame" value="stars"><span class="frame-swatch swatch-stars"></span><span>Starry Gradient</span></label>
+            <label class="frame-choice"><input type="radio" name="frame" value="white" checked><span class="frame-swatch swatch-white"></span><span>Classic White</span></label><label class="frame-choice"><input type="radio" name="frame" value="black"><span class="frame-swatch swatch-black"></span><span>Midnight Black</span></label><label class="frame-choice"><input type="radio" name="frame" value="blush"><span class="frame-swatch swatch-blush"></span><span>Soft Blush</span></label><label class="frame-choice"><input type="radio" name="frame" value="cream"><span class="frame-swatch swatch-cream"></span><span>Retro Cream</span></label><label class="frame-choice"><input type="radio" name="frame" value="checkered"><span class="frame-swatch swatch-checkered"></span><span>Pastel Checkered</span></label><label class="frame-choice"><input type="radio" name="frame" value="gingham"><span class="frame-swatch swatch-gingham"></span><span>Gingham Pink</span></label><label class="frame-choice"><input type="radio" name="frame" value="stars"><span class="frame-swatch swatch-stars"></span><span>Starry Gradient</span></label>
           </div></fieldset>
-          <div class="control-group caption-controls"><label class="select-label" for="strip-caption">STRIP CAPTION</label><input id="strip-caption" class="caption-input" type="text" maxlength="48" aria-label="Custom strip caption">
-            <label class="select-label font-label" for="caption-font">CAPTION FONT</label><select id="caption-font"><option value="sans">Clean Sans</option><option value="typewriter">Retro Typewriter</option><option value="script">Handwritten Script</option></select>
-          </div>
-          <button class="button button-accent capture-button" id="capture-button" type="button" disabled><span class="button-icon" aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span class="button-arrow" aria-hidden="true">↗</span></button>
-          <p class="countdown-note" id="countdown-note">A 3-second countdown before every shot</p>
+          <div class="control-group caption-controls"><label class="select-label" for="strip-caption">STRIP CAPTION</label><input id="strip-caption" class="caption-input" type="text" maxlength="48" aria-label="Custom strip caption"><label class="select-label font-label" for="caption-font">CAPTION FONT</label><select id="caption-font"><option value="sans">Clean Sans</option><option value="typewriter">Retro Typewriter</option><option value="script">Handwritten Script</option></select></div>
+          <button class="button button-accent capture-button" id="capture-button" type="button" disabled><span class="button-icon" aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span class="button-arrow" aria-hidden="true">↗</span></button><p class="countdown-note" id="countdown-note">A 3-second countdown before every shot</p>
         </div>
       </section>
       <section class="result-section" id="result-section" aria-labelledby="result-title" hidden>
@@ -85,7 +48,5 @@
       </section>
       <footer class="site-footer"><span>Made for the moments in between.</span><span>✳ LARAWAN PHOTOBOOTH</span></footer>
     </main>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
   </body>
 </html>
