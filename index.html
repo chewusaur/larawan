@@ -9,8 +9,12 @@
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
     <style>
-      .camera-actions { position: relative; z-index: 5; }
-      .camera-button { position: relative; pointer-events: auto; }
+      /* Keep the camera controls above the preview and make decorative layers
+         transparent to pointer input on both mouse and touch devices. */
+      .studio-panel { position: relative; z-index: 10; }
+      .preview-frame > * { pointer-events: none; }
+      .camera-actions { position: relative; z-index: 11; isolation: isolate; }
+      #camera-button { position: relative; z-index: 12; pointer-events: auto; touch-action: manipulation; }
     </style>
   </head>
   <body>
