@@ -8,6 +8,7 @@
     <title>Larawan — Your little photobooth</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
+    <script src="enhancements.js" defer></script>
     <style>
       /* Keep the camera controls above the preview and make decorative layers
          transparent to pointer input on both mouse and touch devices. */
@@ -171,39 +172,20 @@
         }
       });
 
-      // Safety net: if app.js fails before wiring its button listener, make the
-      // click still invoke the camera request (which must follow a user gesture).
+      // Safety net if app.js fails before wiring the camera button handler.
       document.addEventListener("click", (event) => {
         const button = event.target.closest?.("#camera-button");
         if (!button || button.disabled) return;
-
-        // The normal app handler disables the button synchronously. If it did
-        // not run, invoke its camera routine directly when available.
-        if (typeof window.startCamera === "function") {
-          window.startCamera();
-          return;
-        }
-
         const message = document.querySelector("#camera-message");
-        const video = document.querySelector("#camera-preview");
         if (!navigator.mediaDevices?.getUserMedia) {
           message.textContent = "Camera access is unavailable in this browser. Open this page over HTTPS and allow camera access.";
           message.classList.add("is-error");
           return;
         }
-
         button.disabled = true;
         button.textContent = "Connecting…";
         message.textContent = "Connecting to your camera…";
         navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user" } })
-          .then(async (stream) => {
-            video.srcObject = stream;
-            video.style.visibility = "visible";
-            await video.play();
-            document.querySelector("#camera-placeholder").hidden = true;
-            button.hidden = true;
-            message.textContent = "Camera connected. Reload the page if photo controls are unavailable.";
-          })
           .catch((error) => {
             button.disabled = false;
             button.textContent = "Try camera again";
