@@ -1,5 +1,5 @@
 /* Suggestion form endpoint. Paste the deployed Apps Script Web App URL here. */
-const GOOGLE_SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVdsutxAk4farha5dPBT9j6rJYz1VWJXlrGVvHv04bK3N3kfBNX0IalZYhXkS9C3DG/exec";
 
 const suggestionsDialog = document.querySelector("#suggestions-dialog");
 const suggestionsForm = document.querySelector("#suggestions-form");
