@@ -29,7 +29,7 @@ suggestionsForm.addEventListener("submit", async (event) => {
   // Silently discard likely bot submissions. The field is hidden from real users.
   if (suggestionsHoneypot.value.trim()) {
     suggestionsForm.reset();
-    suggestionsStatus.textContent = "Thank you! Your suggestion has been saved.";
+    suggestionsStatus.textContent = "Thanks for your feedback.";
     return;
   }
 
@@ -40,7 +40,7 @@ suggestionsForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  if (!GOOGLE_SCRIPT_URL.startsWith("https://script.google.com/macros/s/")) {
+  if (!GOOGLE_SCRIPT_URL.startsWith("https://script.google.com/macros/s/") || !GOOGLE_SCRIPT_URL.endsWith("/exec")) {
     suggestionsStatus.textContent = "Suggestions aren’t connected yet. Please try again later.";
     return;
   }
@@ -49,6 +49,7 @@ suggestionsForm.addEventListener("submit", async (event) => {
     category: document.querySelector("#suggestion-category").value,
     message: document.querySelector("#suggestion-message").value.trim(),
     contact: document.querySelector("#suggestion-contact").value.trim(),
+    website: "",
   };
 
   suggestionsSubmit.disabled = true;
@@ -57,33 +58,19 @@ suggestionsForm.addEventListener("submit", async (event) => {
   suggestionsStatus.textContent = "Sending your suggestion…";
 
   try {
-    // text/plain prevents a CORS preflight. Include redirect:'follow' so a
-    // deployed Apps Script endpoint is followed instead of returning a redirect.
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    // Apps Script web apps commonly redirect and do not provide browser CORS
+    // headers. no-cors allows the simple text/plain POST, but its response is
+    // opaque, so the browser cannot verify that Apps Script wrote the sheet row.
+    await fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
-      redirect: "follow",
+      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
     });
 
-    if (!response.ok) {
-      throw new Error(`Suggestion endpoint returned HTTP ${response.status}`);
-    }
-
-    let result;
-    try {
-      result = await response.json();
-    } catch (_) {
-      throw new Error("Suggestion endpoint returned an invalid response");
-    }
-
-    if (result.ok !== true) {
-      throw new Error(result.error || "Suggestion endpoint rejected the submission");
-    }
-
     sessionStorage.setItem(LAST_SUBMISSION_KEY, String(Date.now()));
     suggestionsForm.reset();
-    suggestionsStatus.textContent = "Thank you! Your suggestion has been saved.";
+    suggestionsStatus.textContent = "Your suggestion was sent. The browser can’t verify that it was added to the sheet.";
   } catch (error) {
     console.error("Suggestion submission failed:", error);
     suggestionsStatus.textContent = "We couldn’t send that just now. Please try again later.";
