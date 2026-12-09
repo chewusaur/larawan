@@ -7,13 +7,16 @@
     <meta name="description" content="A little photobooth for making and saving your own photo strips.">
     <title>Larawan — Your little photobooth</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="suggestions.css">
     <script src="app.js" defer></script>
+    <script src="suggestions.js" defer></script>
   </head>
   <body>
     <main class="app-shell">
       <header class="site-header">
         <a class="wordmark" href="./" aria-label="Larawan home">larawan<span>✳</span></a>
         <p class="header-note">A little photobooth, just for you.</p>
+        <button class="suggestions-nav button button-light" id="open-suggestions" type="button">Suggestions</button>
       </header>
 
       <section class="intro" aria-labelledby="page-title">
@@ -137,12 +140,8 @@
           <button class="button button-light undo-button" id="undo-sticker" type="button" disabled>↶ Undo sticker</button>
         </div>
         <div class="result-actions">
-          <button class="button button-accent" id="download-button" type="button">
-            <span aria-hidden="true">↓</span> Download Photo Strip (PNG)
-          </button>
-          <button class="button button-light" id="download-live-button" type="button">
-            <span aria-hidden="true">↻</span> Download Live Photo
-          </button>
+          <button class="button button-accent" id="download-button" type="button"><span aria-hidden="true">↓</span> Download Photo Strip (PNG)</button>
+          <button class="button button-light" id="download-live-button" type="button"><span aria-hidden="true">↻</span> Download Live Photo</button>
           <button class="button button-light" id="retake-button" type="button">Retake</button>
         </div>
         <p class="download-message" id="download-message" role="status"></p>
@@ -153,12 +152,40 @@
         <span>✳ LARAWAN PHOTOBOOTH</span>
       </footer>
     </main>
+
+    <dialog class="suggestions-dialog" id="suggestions-dialog" aria-labelledby="suggestions-title">
+      <div class="suggestions-card">
+        <button class="suggestions-close" id="close-suggestions" type="button" aria-label="Close suggestions">×</button>
+        <p class="eyebrow">HELP US MAKE IT BETTER</p>
+        <h2 id="suggestions-title">Suggestions</h2>
+        <p class="suggestions-intro">Share a feature request, bug report, or idea. We read every note.</p>
+        <form id="suggestions-form">
+          <label class="suggestion-label" for="suggestion-category">CATEGORY</label>
+          <select id="suggestion-category" name="category" required>
+            <option value="New Filter/Effect">New Filter/Effect</option>
+            <option value="Frame/Layout Idea">Frame/Layout Idea</option>
+            <option value="Bug Report">Bug Report</option>
+            <option value="Other">Other</option>
+          </select>
+          <label class="suggestion-label" for="suggestion-message">SUGGESTION / MESSAGE</label>
+          <textarea id="suggestion-message" name="message" rows="5" maxlength="2000" required placeholder="Tell us what you have in mind…"></textarea>
+          <label class="suggestion-label" for="suggestion-contact">NAME OR CONTACT <span>(OPTIONAL)</span></label>
+          <input id="suggestion-contact" name="contact" type="text" maxlength="200" autocomplete="name" placeholder="How can we follow up?">
+          <div class="suggestion-trap" aria-hidden="true">
+            <label for="suggestion-website">Leave this field empty</label>
+            <input id="suggestion-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <p class="suggestion-status" id="suggestion-status" role="status" aria-live="polite"></p>
+          <button class="button button-accent suggestions-submit" id="suggestions-submit" type="submit">Send suggestion</button>
+        </form>
+      </div>
+    </dialog>
+
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       const cameraPreview = document.querySelector("#camera-preview");
       const cameraMessage = document.querySelector("#camera-message");
       cameraPreview.addEventListener("loadedmetadata", () => {
