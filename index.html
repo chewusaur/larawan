@@ -152,12 +152,20 @@
         <span>Made for the moments in between.</span>
         <span>✳ LARAWAN PHOTOBOOTH</span>
       </footer>
-    </main><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-    
+    </main>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      const cameraPreview = document.querySelector("#camera-preview");
+      const cameraMessage = document.querySelector("#camera-message");
+      cameraPreview.addEventListener("loadedmetadata", () => {
+        if (cameraPreview.srcObject?.active && cameraMessage.textContent.includes("Connecting")) {
+          cameraMessage.textContent = "Camera connected. Starting preview…";
+        }
+      });
+    </script>
   </body>
 </html>
