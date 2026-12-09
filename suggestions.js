@@ -49,7 +49,6 @@ suggestionsForm.addEventListener("submit", async (event) => {
     category: document.querySelector("#suggestion-category").value,
     message: document.querySelector("#suggestion-message").value.trim(),
     contact: document.querySelector("#suggestion-contact").value.trim(),
-    website: "",
   };
 
   suggestionsSubmit.disabled = true;
@@ -58,19 +57,36 @@ suggestionsForm.addEventListener("submit", async (event) => {
   suggestionsStatus.textContent = "Sending your suggestion…";
 
   try {
-    // Apps Script's ContentService response is cross-origin opaque in browsers.
-    // text/plain avoids a CORS preflight; the script appends the row on POST.
-    await fetch(GOOGLE_SCRIPT_URL, {
+    // text/plain prevents a CORS preflight. Include redirect:'follow' so a
+    // deployed Apps Script endpoint is followed instead of returning a redirect.
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors",
+      redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
     });
+
+    if (!response.ok) {
+      throw new Error(`Suggestion endpoint returned HTTP ${response.status}`);
+    }
+
+    let result;
+    try {
+      result = await response.json();
+    } catch (_) {
+      throw new Error("Suggestion endpoint returned an invalid response");
+    }
+
+    if (result.ok !== true) {
+      throw new Error(result.error || "Suggestion endpoint rejected the submission");
+    }
+
     sessionStorage.setItem(LAST_SUBMISSION_KEY, String(Date.now()));
     suggestionsForm.reset();
     suggestionsStatus.textContent = "Thank you! Your suggestion has been saved.";
   } catch (error) {
-    suggestionsStatus.textContent = "We couldn’t send that just now. Please check your connection and try again.";
+    console.error("Suggestion submission failed:", error);
+    suggestionsStatus.textContent = "We couldn’t send that just now. Please try again later.";
   } finally {
     suggestionsSubmit.disabled = false;
     suggestionsSubmit.textContent = "Send suggestion";
