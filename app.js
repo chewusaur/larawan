@@ -37,12 +37,6 @@ const frames = {
 };
 
 let stream = null;
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RVCSDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 let previewTimer = null;
 let liveCaptureTimer = null;
 let liveStripTimer = null;
@@ -568,8 +562,9 @@ const frames=sources.map((source)=>{const image=new Image();image.src=source;ret
 canvas.width=frames[0].naturalWidth||400;
 frames[0].addEventListener("load",()=>{canvas.height=frames[0].naturalHeight;});
 let index=0;
-function animate(){const frame=frames[index];if(frame.complete&&frame.naturalWidth){canvas.height=frame.naturalHeight;context.drawImage(frame,0,0,canvas.width,canvas.height);}index=(index+1)%frames.length;window.setTimeout(animate,110);}
+function animate(){const frame=frames[index];if(frame.complete&&frame.naturalWidth){canvas.height=frame.naturalHeight;context.drawImage(frame,0,0,canvas.width,canvas.height);}index=(index+1)%frames.length;}
 frames[0].addEventListener("load",animate,{once:true});
+setInterval(animate,75);
 </script></html>`;
   return new Blob([html], { type: "text/html;charset=utf-8" });
 }
