@@ -9,12 +9,14 @@
     <title>Larawan — Your little photobooth</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dual-mode.css">
+    <link rel="stylesheet" href="memories.css?v=memories-20261210">
     <!-- Keep this order: the effects script extends app.js camera rendering. -->
     <script src="app.js?v=mobile-fix-20261209" defer></script>
     <script src="enhancements.js?v=mobile-fix-20261209" defer></script>
     <script src="camera-fix.js?v=mobile-fix-20261209" defer></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
     <script src="dual-mode.js" defer></script>
+    <script src="memories.js?v=memories-20261210" defer></script>
     <style>
       .studio-panel { position: relative; z-index: 10; }
       .preview-frame > * { pointer-events: none; }
@@ -90,7 +92,7 @@
             <label class="select-label font-label" for="caption-font">CAPTION FONT</label>
             <select id="caption-font"><option value="sans">Clean Sans</option><option value="typewriter">Retro Typewriter</option><option value="script">Handwritten Script</option></select>
           </div>
-          <button class="button button-accent capture-button" id="capture-button" type="button" disabled><span class="button-icon" aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+          <button class="button button-accent capture-button" id="capture-button" type="button" disabled><span class="button-icon" aria-hidden="true">✳</span><span id="capture-label">Take my photos</span><span class="button-arrow" aria-hidden="true">→</span></button>
           <p class="countdown-note" id="countdown-note">A 3-second countdown before every shot</p>
         </div>
       </section>
